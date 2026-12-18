@@ -1,28 +1,21 @@
-# AI Test — Android Device Owner assistant (starter)
+# AI Test — локальный AI-чат для Android
 
-Kotlin/Jetpack Compose Android chat with a Room-backed local history and an OpenAI-compatible server proxy. This is a starter app; it does not claim Device Owner status and does not have unrestricted operating-system access.
+Android-приложение с локальной историей чата и обработкой запросов на устройстве через MediaPipe LLM Inference. Сервер, IP-адрес и API-ключ не нужны. После установки модели приложение может работать без интернета.
 
 ## Requirements
 
 - Android Studio with JDK 17
 - Android 11 (API 30) or newer
-- A backend that exposes an OpenAI-compatible `POST /v1/chat/completions` endpoint and keeps the OpenAI API key server-side
 
-## Configure the proxy
+## Установка локальной модели
 
-Set a non-secret endpoint URL in your local `~/.gradle/gradle.properties` (or pass it on the command line):
+1. Скачайте файл `gemma-3-1b-it-int4.task` с [Gemma 3 1B int4 на Hugging Face](https://huggingface.co/litert-community/gemma-3-1b-it) (около 555 МБ). Перед скачиванием может потребоваться принять условия лицензии Gemma.
+2. В приложении нажмите **Выбрать файл .task** и укажите скачанный файл.
+3. Дождитесь импорта. Модель будет сохранена во внутреннюю память приложения; исходный файл можно удалить.
 
-```properties
-AI_PROXY_URL=https://your-backend.example/v1/chat/completions
-```
+Модель выполняется на телефоне и расходует его память, батарею и вычислительные ресурсы. Скорость зависит от устройства. Файл модели не входит в APK и загружается отдельно; для загрузки и копии во внутреннее хранилище нужно около 1,1 ГБ свободного места.
 
-```bash
-./gradlew :app:assembleDebug -PAI_PROXY_URL=https://your-backend.example/v1/chat/completions
-```
-
-Never put the OpenAI API key in the APK, `gradle.properties` committed to Git, or source code. The backend must authenticate clients and apply its own rate limits.
-
-## Instrumentation runner arguments
+## Аргументы instrumentation runner
 
 The app Gradle module forwards the explicitly configured `android.testInstrumentationRunnerArguments.*` project properties as Android instrumentation arguments. For example:
 
@@ -32,15 +25,15 @@ The app Gradle module forwards the explicitly configured `android.testInstrument
   -Pandroid.testInstrumentationRunnerArguments.animationsScale=0
 ```
 
-Supported keys: `class`, `notClass`, `package`, `size`, `annotation`, `notAnnotation`, `debug`, `log`, `coverage`, `coverageFile`, `clearPackageData`, `numShards`, `shardIndex`, `listener`, `animationsScale`, `screenOrientation`, and `timeout`.
+Поддерживаются ключи: `class`, `notClass`, `package`, `size`, `annotation`, `notAnnotation`, `debug`, `log`, `coverage`, `coverageFile`, `clearPackageData`, `numShards`, `shardIndex`, `listener`, `animationsScale`, `screenOrientation` и `timeout`.
 
-These select/configure instrumentation tests; they are not credentials and do not grant system access. The app cannot read arbitrary applications' private data or unrestricted system logs. Device Owner enrollment requires a supported provisioning flow and is separate from instrumentation runner arguments.
+Эти параметры настраивают instrumentation-тесты и не предоставляют приложению системный доступ.
 
-## Current scope
+## Функции
 
-- Compose chat UI
-- Room persistence for messages
-- OpenAI-compatible proxy request (no API key embedded)
-- Instrumentation test scaffold and configurable runner arguments
+- Compose-интерфейс чата
+- Сохранение истории чата локально через Room
+- Локальная генерация ответов MediaPipe LLM Inference
+- Импорт модели `.task` через системный выбор файлов
 
-Build and instrumentation tests should be run on an Android SDK-equipped machine or CI runner.
+Сборка и instrumentation-тесты запускаются на машине или CI runner с Android SDK.
