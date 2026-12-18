@@ -32,22 +32,10 @@ android {
         }
     }
 
-    buildFeatures {
-        compose = true
-        buildConfig = true
-    }
+    buildFeatures { compose = true }
 
     buildTypes {
-        debug {
-            val proxyUrl = providers.gradleProperty("AI_PROXY_URL").orElse("").get()
-                .replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-            buildConfigField("String", "AI_PROXY_URL", "\"$proxyUrl\"")
-        }
-        release {
-            isMinifyEnabled = false
-            buildConfigField("String", "AI_PROXY_URL", "\"\"")
-        }
+        release { isMinifyEnabled = false }
     }
 
     compileOptions {
@@ -78,7 +66,7 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
 
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.google.mediapipe:tasks-genai:0.10.24")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
